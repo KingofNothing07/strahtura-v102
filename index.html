@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Play Strahtura v1.02</title>
+<title>Play Strahtura v1.03</title>
 <link rel="icon" href="art/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="art/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -177,7 +177,7 @@ select option{background:#fbf2dc;color:#2d1f10}
 <body>
 <header>
   <div class="hdr-side">
-    <h1>⚜ Strahtura</h1><span class="ver">v1.02 · strah-TOO-rah</span>
+    <h1>⚜ Strahtura</h1><span class="ver">v1.03 · strah-TOO-rah</span>
   </div>
   <div class="hdr-mid">
     <button id="bUndo">↶ Undo</button>
@@ -1184,7 +1184,7 @@ function pinMenuTools(){
   const bar=document.createElement('div');
   bar.className='menutop';
   const file=location.protocol==='file:'?'https://kingofnothing07.github.io/strahtura-v102/Play%20Strahtura.html':'Play%20Strahtura.html';
-  bar.innerHTML=`<a id="mZip" href="${file}" download="Play Strahtura.html">Download</a><button type="button" id="mMusic"></button>`;
+  bar.innerHTML=`<a id="mZip" href="${file}" download="Play Strahtura v1.03.html">Download</a><button type="button" id="mMusic"></button>`;
   box.insertBefore(bar, box.firstChild);
   $('mMusic').onclick=()=>{prefs.music=prefs.music===false?true:false;savePrefs();syncMusic(true);markMusic();};
   markMusic();
