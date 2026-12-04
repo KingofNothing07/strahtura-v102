@@ -24,7 +24,7 @@ header{position:relative;z-index:20;display:grid;grid-template-columns:minmax(0,
 input[type=range]{width:100%;accent-color:var(--gold)}
 @media(max-width:860px){header{grid-template-columns:1fr}.hdr-side.right{justify-content:flex-start}}
 #bMusic.off,#mMusic.off{opacity:.85}
-#mZip{font-family:"EB Garamond",Georgia,serif;font-size:15px;background:var(--parch);color:var(--ink);border:1.5px solid var(--gold);border-radius:6px;padding:5px 10px;text-decoration:none}
+#mZip,#mShare{font-family:"EB Garamond",Georgia,serif;font-size:15px;background:var(--parch);color:var(--ink);border:1.5px solid var(--gold);border-radius:6px;padding:5px 10px;text-decoration:none;cursor:pointer}
 body.sheet header{display:none}
 body.sheet .modal{top:0;bottom:0;height:auto;background:transparent;align-items:center;padding:16px;z-index:80}
 body.sheet .modal .box{max-height:92vh}
@@ -189,6 +189,7 @@ select option{background:#fbf2dc;color:#2d1f10}
     <button id="bPause" style="display:none">⏸ Pause</button>
     <button id="bStep" style="display:none">⏭ Step</button>
     <button id="bMusic" type="button" title="Mute music. Click again to play it. Effects stay on.">🔊</button>
+    <button id="bShare" type="button" title="Email a link to this game">Share</button>
     <button id="bStyle">⚙ Settings</button>
   </div>
 </header>
@@ -1177,6 +1178,14 @@ function markMusic(){
     bm.title=off?'Music is off. Click the speaker to play it. Effects stay on.':'Mute music. Click the speaker again to play it. Effects stay on.';
   }
 }
+function shareGame(){
+  const url='https://kingofnothing07.github.io/strahtura-v102/';
+  const subject='Play Strahtura v1.03';
+  const body='Play Strahtura v1.03 with me. Open this link in any web browser. Nothing else to install.\n\n'+url+'\n';
+  const a=document.createElement('a');
+  a.href='mailto:?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+  document.body.appendChild(a);a.click();a.remove();
+}
 function pinMenuTools(){
   const box=document.querySelector('#modal .box');if(!box)return;
   const old=box.querySelector('.menutop');if(old)old.remove();
@@ -1184,8 +1193,9 @@ function pinMenuTools(){
   const bar=document.createElement('div');
   bar.className='menutop';
   const file=location.protocol==='file:'?'https://kingofnothing07.github.io/strahtura-v102/Play%20Strahtura.html':'Play%20Strahtura.html';
-  bar.innerHTML=`<a id="mZip" href="${file}" download="Play Strahtura v1.03.html">Download</a><button type="button" id="mMusic"></button>`;
+  bar.innerHTML=`<span style="display:flex;gap:8px"><a id="mZip" href="${file}" download="Play Strahtura v1.03.html">Download</a><button type="button" id="mShare">Share</button></span><button type="button" id="mMusic"></button>`;
   box.insertBefore(bar, box.firstChild);
+  $('mShare').onclick=shareGame;
   $('mMusic').onclick=()=>{prefs.music=prefs.music===false?true:false;savePrefs();syncMusic(true);markMusic();};
   markMusic();
 }
@@ -1722,6 +1732,7 @@ $('bForfeit').onclick=()=>{
   ui={kinds:null,path:[],sel:null};playFx('win');render();
 };
 $('bStyle').onclick=()=>{modalView='style';render();};
+$('bShare').onclick=shareGame;
 $('bMusic').onclick=()=>{prefs.music=prefs.music===false?true:false;savePrefs();syncMusic(true);markMusic();};
 $('bNew').onclick=()=>{if(!confirmNew){confirmNew=true;$('bNew').textContent='Click again to confirm';setTimeout(()=>{confirmNew=false;$('bNew').textContent='New game';},2500);return;}confirmNew=false;$('bNew').textContent='New game';botToken++;paused=false;prefs.track='pursuit';musicPreview=false;savePrefs();S=newState();H=[];ui={kinds:null,path:[],sel:null};modalView=null;render();};
 window.addEventListener('resize',()=>{if(document.body.classList.contains('sheet'))fitSheet();});
