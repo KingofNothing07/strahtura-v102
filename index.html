@@ -74,7 +74,7 @@ button.danger{border-color:var(--red);color:var(--red)}
 .coords{display:flex;align-items:center;justify-content:space-around}
 .coords.v{flex-direction:column}
 .board{display:grid;grid-template-columns:repeat(8,var(--sq));grid-template-rows:repeat(8,var(--sq));border:2px solid #1c130b}
-.sqr{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none}
+.sqr{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .sqr.l{background:var(--light)}.sqr.d{background:var(--dark)}
 .sqr svg.pc,.sqr img.pc{width:88%;height:88%;object-fit:contain;filter:drop-shadow(0 2px 2px #0007);pointer-events:none}
 .sqr svg.pc.big,.sqr img.pc.big{width:118%;height:118%}
@@ -1104,7 +1104,7 @@ function onSquare(r,c){
   render();
 }
 
-let longFired=false,note='',autoEnd=false;
+let press=null,note='',autoEnd=false;
 try{autoEnd=localStorage.getItem('pc_autoEnd')==='1';}catch(e){}
 function openUnstack(r,c){
   if(S.phase!=='play'||S.winner||S.berserk||botTurn())return;
@@ -1274,10 +1274,30 @@ function renderBoard(){
   $('boardwrap').innerHTML=h;
   $('boardwrap').querySelectorAll('.sqr').forEach(el=>{
     const r=+el.dataset.r,c=+el.dataset.c;let timer=null;
-    el.onclick=()=>{if(longFired){longFired=false;return;}onSquare(r,c);};
+    el.onpointerdown=(e)=>{
+      if(e.button>0)return;
+      clearTimeout(timer);
+      press={r,c,held:false};
+      try{el.setPointerCapture(e.pointerId);}catch(err){}
+      const s=S.b[r][c];
+      if(s&&s.o===S.turn&&s.n===2)timer=setTimeout(()=>{timer=null;if(press)press.held=true;openUnstack(r,c);},650);
+    };
+    el.onpointerup=(e)=>{
+      clearTimeout(timer);timer=null;
+      if(!press||press.held){press=null;return;}
+      const from=press;press=null;
+      const hit=document.elementFromPoint(e.clientX,e.clientY);
+      const sq=hit&&hit.closest&&hit.closest('.sqr');
+      const tr=sq?+sq.dataset.r:from.r,tc=sq?+sq.dataset.c:from.c;
+      if(tr!==from.r||tc!==from.c){
+        if(!(ui.sel&&eq(ui.sel,[from.r,from.c])))onSquare(from.r,from.c);
+        onSquare(tr,tc);
+        return;
+      }
+      onSquare(tr,tc);
+    };
+    el.onpointercancel=()=>{clearTimeout(timer);timer=null;press=null;};
     el.ondblclick=e=>{e.preventDefault();openUnstack(r,c);};
-    el.onpointerdown=()=>{longFired=false;clearTimeout(timer);timer=setTimeout(()=>{longFired=true;openUnstack(r,c);},550);};
-    el.onpointerup=el.onpointerleave=el.onpointercancel=()=>clearTimeout(timer);
     el.oncontextmenu=e=>e.preventDefault();
   });
 }
